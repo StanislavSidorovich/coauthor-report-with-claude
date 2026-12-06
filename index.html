@@ -3,68 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Co-author your Data Governance report with Claude: 60-second demo</title>
+<title>Co-author your Data Governance report with an AI assistant: 45-second demo</title>
 <style>
-:root{--bg:#f1efe9;--panel:#fff;--ink:#1f1d1a;--mute:#6b665e;--line:#e3dfd6;--accent:#c4552d;--you:#eae6dc;--flash:#fff0b8;--ok:#2f7d4f;--side:#e9e6de}
-@media(prefers-color-scheme:dark){:root{--bg:#171614;--panel:#242321;--ink:#ece8df;--mute:#9b958a;--line:#38352f;--accent:#e07a52;--you:#33312c;--flash:#4d4313;--ok:#6fbf8c;--side:#1e1d1b}}
+:root{color-scheme:dark;--bg:#141413;--app:#1f1e1d;--side:#191918;--ink:#ece9e2;--mute:#9a968d;--line:#34322f;--accent:#d97757;--you:#2e2c29;--flash:#4d4313;--ok:#6fbf8c;--card:#262523}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{padding:12px 16px 4px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 h1.t{font-size:16px;margin:0;font-weight:650}
 .steps{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:12.5px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);background:var(--panel);transition:.25s}
+.chip{font-size:12.5px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);background:var(--app);transition:.25s}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip.done{color:var(--ok);border-color:var(--ok)}
-#tip{margin:0 16px 8px;padding:7px 12px;border-left:3px solid var(--accent);background:var(--panel);border-radius:0 8px 8px 0;font-size:13.5px;min-height:38px}
+#tip{margin:0 16px 8px;padding:7px 12px;border-left:3px solid var(--accent);background:var(--app);border-radius:0 8px 8px 0;font-size:13.5px;min-height:38px}
 .wrap{position:relative;margin:0 16px}
-.app{display:grid;grid-template-columns:150px minmax(0,1fr) 0fr;height:min(600px,calc(100vh - 190px));min-height:400px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);transition:grid-template-columns .8s ease}
-.app.open{grid-template-columns:150px minmax(0,1fr) minmax(0,1.05fr)}
-.side{background:var(--side);border-right:1px solid var(--line);padding:10px;font-size:12.5px;color:var(--mute);overflow:hidden}
-.side b{display:block;color:var(--ink);font-size:12px;margin:0 0 6px;letter-spacing:.02em}
-.side div.s{padding:5px 8px;border-radius:7px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.side div.s.act{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
-.col{display:flex;flex-direction:column;min-width:0;min-height:0}
-.bar{padding:7px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden}
-.body{padding:14px;overflow:auto;flex:1}
-.docpane{border-left:1px solid var(--line);overflow:hidden;opacity:0;transition:opacity .6s .3s}
-.app.open .docpane{opacity:1}
-.msg{max-width:94%;margin:0 0 12px;padding:9px 12px;border-radius:12px;white-space:pre-wrap;border:1px solid var(--line)}
-.msg .who{display:block;font-size:11.5px;color:var(--mute);margin-bottom:2px;font-weight:600}
-.msg.you{background:var(--you);margin-left:auto}
-.tool{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--mute);margin:0 0 8px 4px}
+.app{display:flex;flex-direction:column;height:min(640px,calc(100vh - 190px));min-height:430px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--app)}
+.i{width:18px;height:18px;flex:none}
+.topbar{display:flex;align-items:center;gap:10px;height:44px;border-bottom:1px solid var(--line);padding:0 10px;background:var(--side);color:var(--mute);flex:none}
+.tl{display:flex;align-items:center;gap:12px;width:200px;flex:none}
+.seg{display:flex;background:var(--app);border-radius:8px;padding:2px;margin-left:auto}
+.seg span{padding:3px 9px;border-radius:6px;display:flex}
+.seg span.act{background:#3a3835;color:var(--ink)}
+.ttl{color:var(--ink);font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.tr{display:flex;align-items:center;gap:6px}
+.tr .b{padding:5px 7px;border-radius:7px;display:flex}
+.tr .b.act{background:#3a3835;color:var(--ink)}
+.share{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:13.5px;padding:0 6px}
+.cols{display:flex;flex:1;min-height:0}
+.side{width:200px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.sidelist{flex:1;overflow:hidden;padding:10px 8px}
+.grp{font-size:12.5px;color:var(--mute);margin:12px 6px 4px}
+.grp:first-child{margin-top:0}
+.s{padding:5px 8px;border-radius:7px;font-size:13px;color:#cfcbc2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s.act{background:#2c2a28;color:var(--ink)}
+.user{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line);font-size:13px}
+.av{width:24px;height:24px;border-radius:50%;background:#6d5bd0;display:grid;place-items:center;font-size:12px;color:#fff}
+.user small{color:var(--mute)}
+.chatcol{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--app)}
+#chat{flex:1;overflow:auto;padding:16px 18px}
+.inner{max-width:640px;margin:0 auto}
+.msg{margin:0 0 14px;white-space:pre-wrap}
+.msg.you{background:var(--you);border-radius:14px;padding:9px 14px;margin-left:auto;max-width:92%;width:fit-content}
+.tool{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--mute);margin:0 0 8px 2px}
 .tool i{font-style:normal;color:var(--ok)}
 .caret::after{content:"▍";color:var(--accent);animation:b 1s steps(2) infinite}
 @keyframes b{50%{opacity:0}}
+.composer{margin:0 18px 6px;border:1px solid var(--line);border-radius:14px;background:#262523;display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--mute)}
+.composer span{flex:1;font-size:14px}
+.modelrow{text-align:right;font-size:12.5px;color:var(--mute);padding:0 20px 8px}
+.modelrow b{font-weight:400;color:var(--ink)}
+.env{width:250px;flex:none;border-left:1px solid var(--line);overflow:hidden;transition:width .9s ease;background:var(--side)}
+.envin{width:250px;padding:12px 14px;font-size:12.5px;overflow:hidden;height:100%}
+.envin h4{margin:0 0 8px;font-size:13px;font-weight:500}
+.er{display:flex;align-items:center;gap:9px;padding:4px 0;color:#cfcbc2}
+.er em{margin-left:auto;font-style:normal;color:var(--mute)}
+.tog{margin-left:auto;width:30px;height:16px;border-radius:9px;background:#3a3835;position:relative}
+.tog::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.sep{border-top:1px solid var(--line);margin:10px 0}
+.bar{display:flex;height:4px;border-radius:2px;background:#2c2a28;margin:4px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%}
+.cr{display:flex;align-items:center;gap:8px;padding:2px 0;color:#cfcbc2}
+.cr u{width:9px;height:9px;border-radius:2px;flex:none;text-decoration:none}
+.cr span{margin-left:auto;width:48px;text-align:right;color:var(--mute)}
+.cr b{width:44px;text-align:right;font-weight:400;color:var(--mute)}
+.fp{width:0;flex:none;overflow:hidden;border-left:0 solid var(--line);transition:width .9s ease;background:var(--app);position:relative}
+.app.open .fp{width:310px;border-left-width:1px}
+.app.wide .fp{width:50%}
+.app.wide .env{width:0;border-left:0}
+.fpin{min-width:300px;height:100%;display:flex;flex-direction:column}
+.tabs{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--side);color:var(--mute);font-size:13px}
+.tab{background:var(--app);border:1px solid var(--line);border-radius:7px;padding:3px 9px;display:flex;gap:7px;align-items:center;color:var(--ink)}
+.tab .i{width:14px;height:14px}
+#doc{padding:14px 16px;overflow:auto;flex:1}
+.grip{position:absolute;left:-2px;top:0;bottom:0;width:5px;cursor:col-resize}
+.grip.hot{background:var(--accent)}
 #doc h1{font-size:17px;margin:0 0 2px}
 #doc h1 small{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}
 #doc h2{font-size:13.5px;margin:14px 0 5px}
 .pend{border:1px dashed var(--line);color:var(--mute);border-radius:8px;padding:4px 10px;font-size:12.5px}
 table{border-collapse:collapse;width:100%;font-size:12.5px}
 th,td{border:1px solid var(--line);padding:4px 7px;text-align:left}
-th{background:var(--bg)}
+th{background:var(--side)}
 .was{display:block;font-size:11px;color:var(--mute)}
 .small{font-size:12.5px;margin:3px 0}
 .tag{font-weight:700;color:var(--accent)}
 .flash{animation:f 2.6s ease-out}
 @keyframes f{0%,60%{background:var(--flash)}100%{background:transparent}}
 .ctl{display:flex;gap:8px;padding:10px 16px 12px;align-items:center;flex-wrap:wrap}
-button{font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button{font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--app);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--accent)}
 .note{font-size:12.5px;color:var(--mute);margin-left:auto}
-#end{position:absolute;inset:0;display:none;background:color-mix(in srgb,var(--bg) 96%,transparent);border-radius:12px;padding:18px 22px;overflow:auto}
+#end{position:absolute;inset:0;display:none;background:#171716;border-radius:12px;padding:18px 22px;overflow:auto;border:1px solid var(--line)}
 #end.show{display:block}
 #end h2{margin:0 0 4px;font-size:19px}
 #end p{margin:0 0 12px;color:var(--mute);font-size:13.5px}
-.pr{display:block;width:100%;text-align:left;margin:0 0 7px;padding:8px 12px;border-radius:10px}
+.pr{display:block;width:100%;text-align:left;margin:0 0 7px;padding:8px 12px;border-radius:10px;background:var(--card)}
 .pr small{display:block;color:var(--accent);font-weight:700;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
-@media(max-width:700px){.app,.app.open{grid-template-columns:minmax(0,1fr) 0fr}.app.open{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side{display:none}}
-@media(max-width:560px){.app,.app.open{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);height:760px}.docpane{opacity:1;border-left:0;border-top:1px solid var(--line)}}
-@media(prefers-reduced-motion:reduce){.flash{animation:none;background:var(--flash)}.caret::after{animation:none}.app,.docpane{transition:none}}
+@media(max-width:820px){
+  .side,.env,.grip,.tr .b,.tl .i:not(:first-child){display:none}
+  .tl{width:auto}
+  .cols{flex-direction:column}
+  .app{height:720px}
+  .fp{width:100%!important;height:0;transition:height .9s ease}
+  .app.open .fp{height:50%}
+}
+@media(prefers-reduced-motion:reduce){.flash{animation:none;background:var(--flash)}.caret::after{animation:none}.env,.fp{transition:none}}
 </style>
 </head>
 <body>
 <header>
-  <h1 class="t">Co-author your Data Governance report with Claude</h1>
+  <h1 class="t">Co-author your Data Governance report with an AI assistant</h1>
   <div class="steps" id="steps">
     <span class="chip">1 Summon the file</span>
     <span class="chip">2 Decide one by one</span>
@@ -77,20 +124,65 @@ button:hover{border-color:var(--accent)}
 
 <div class="wrap">
 <div class="app" id="app">
-  <aside class="side">
-    <b>Sessions</b>
-    <div class="s act">Mandate working file</div>
-    <div class="s">Annex glossary</div>
-    <div class="s">One-page briefing</div>
-  </aside>
-  <section class="col" aria-label="Chat">
-    <div class="bar"><span>Chat: you decide, Claude drafts</span><span>folder: Group Project</span></div>
-    <div class="body" id="chat" aria-live="polite"></div>
-  </section>
-  <section class="col docpane" aria-label="File pane">
-    <div class="bar"><span>working_file.md (right pane)</span><span id="saved">saved</span></div>
-    <div class="body" id="doc"></div>
-  </section>
+  <div class="topbar">
+    <div class="tl"><span data-i="menu"></span><span data-i="side"></span><span data-i="left"></span><span data-i="right"></span>
+      <div class="seg"><span data-i="chat"></span><span class="act" data-i="code"></span></div></div>
+    <div class="ttl">Co-author a report with the assistant <span data-i="chev"></span></div>
+    <div class="tr">
+      <span class="b act" id="icoEnv" data-i="list"></span><span class="b" data-i="term"></span><span class="b" data-i="diff"></span><span class="b" id="icoFile" data-i="folder"></span><span class="b" data-i="dots"></span>
+      <span class="share"><span data-i="share"></span>Share</span>
+    </div>
+  </div>
+  <div class="cols">
+    <aside class="side">
+      <div class="sidelist">
+        <div class="grp">Data governance</div>
+        <div class="s act">Co-author a report</div>
+        <div class="s">Glossary draft</div>
+        <div class="s">RACI check</div>
+        <div class="grp">Side projects</div>
+        <div class="s">Landing page tweaks</div>
+        <div class="s">Spreadsheet cleanup</div>
+        <div class="grp">Archive</div>
+        <div class="s">Presentation outline</div>
+      </div>
+      <div class="user"><div class="av">A</div><div>Alex <small>· Pro</small></div></div>
+    </aside>
+
+    <section class="chatcol" aria-label="Chat">
+      <div id="chat" aria-live="polite"><div class="inner" id="chatin"></div></div>
+      <div class="composer"><span data-i="plus"></span><span>Type / for commands</span><span data-i="mic" style="flex:none"></span></div>
+      <div class="modelrow"><b>Sonnet 5.5</b> &nbsp;Medium &nbsp;<b>Auto</b></div>
+    </section>
+
+    <aside class="env" id="env"><div class="envin">
+      <h4>Environment</h4>
+      <div class="er"><span data-i="laptop"></span>Data governance</div>
+      <div class="er"><span data-i="folder"></span>Data governance <em>D:\courses\dg</em></div>
+      <div class="er"><span data-i="doc"></span>Instructions <em>Add</em></div>
+      <div class="er"><span data-i="brain"></span>Memory</div>
+      <div class="er"><span data-i="screen"></span>Remote Control <span class="tog"></span></div>
+      <div class="sep"></div>
+      <h4>Context</h4>
+      <div style="display:flex;justify-content:space-between"><b id="cpct" style="font-weight:500">0% used</b><span id="ctot" style="color:var(--mute)"></span></div>
+      <div class="bar" id="cbar"></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Auto-compact at</span><span style="color:var(--mute)">Auto (400K)</span></div>
+      <div id="crows"></div>
+      <div class="sep"></div>
+      <div class="er">Connectors <em>3 connected</em></div>
+      <div class="sep"></div>
+      <h4>Outputs</h4>
+      <div id="outs" style="color:var(--mute)">none yet</div>
+    </div></aside>
+
+    <section class="fp" id="fp" aria-label="File pane">
+      <div class="grip" id="grip"></div>
+      <div class="fpin">
+        <div class="tabs"><div class="tab"><span data-i="doc"></span>working_file.md <span data-i="close"></span></div><span data-i="plus"></span><span style="margin-left:auto" id="saved">saved</span></div>
+        <div id="doc"></div>
+      </div>
+    </section>
+  </div>
 </div>
 
 <div id="end">
@@ -102,7 +194,7 @@ button:hover{border-color:var(--accent)}
   </ol>
   <button class="pr" data-p="Act as my co-author, not a ghostwriter. Read the brief and data room in this folder. Create working_file.md and open it in the right pane so I can watch it update. Ask me one decision at a time and explain the trade-offs before you write."><small>Starter prompt</small>Act as my co-author, not a ghostwriter. Create working_file.md, ask me one decision at a time, explain the trade-offs.</button>
   <h2 style="margin-top:14px">Then dig deeper with your own prompts</h2>
-  <p>You decide, Claude drafts. Click a prompt to copy it and adapt it to your mandate. Follow your course's AI-use rules and keep a log of what you used AI for.</p>
+  <p>You decide, the assistant drafts. Click a prompt to copy it and adapt it to your mandate. Follow your course's AI-use rules and keep a log of what you used AI for.</p>
   <button class="pr" data-p="Which evidence in the data room supports this claim? Label every statement [F] fact, [I] inference or [A] assumption, and cite the file."><small>Evidence</small>Which evidence supports this claim? Label it fact, inference or assumption.</button>
   <button class="pr" data-p="List the options we rejected for this decision and the trade-off of each. What would have to be true for us to change our mind?"><small>Trade-offs</small>What did we reject, and what would change our mind?</button>
   <button class="pr" data-p="Play the CFO on the Council. What are the three strongest objections to this recommendation, and how would the memo answer each?"><small>Board readiness</small>Play the CFO: what are the strongest objections?</button>
@@ -117,22 +209,59 @@ button:hover{border-color:var(--accent)}
   <button id="pp">Pause</button>
   <button id="rs">Replay</button>
   <button id="sp">Speed: 1x</button>
-  <span class="note">Illustrative demo: dummy company, scripted dialogue. Your own questions and decisions will differ.</span>
+  <span class="note">Illustrative recreation of an AI coding assistant's interface: not the real app, not affiliated with Anthropic. Dummy company, scripted dialogue. Best viewed on a computer.</span>
 </div>
 
 <script>
-const chat=document.getElementById('chat'), docEl=document.getElementById('doc'), saved=document.getElementById('saved');
+/* ---------- icons ---------- */
+const P={
+ menu:'<path d="M4 7h16M4 12h10M4 17h16"/>',
+ side:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
+ left:'<path d="M15 6l-6 6 6 6"/>', right:'<path d="M9 6l6 6-6 6"/>',
+ chat:'<path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H11l-4 3v-3H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>',
+ code:'<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>',
+ chev:'<path d="M7 10l5 5 5-5"/>',
+ list:'<path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/>',
+ term:'<path d="M5 8l4 4-4 4M11 17h8"/>',
+ diff:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v6M9 11h6M9 17h6"/>',
+ folder:'<path d="M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>',
+ dots:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
+ share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ mic:'<rect x="9" y="4" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ laptop:'<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M3 19h18"/>',
+ doc:'<path d="M7 4h7l4 4v12H7z"/><path d="M14 4v4h4"/>',
+ brain:'<circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/>',
+ screen:'<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M9 20h6"/>'
+};
+document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin','<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+P[e.dataset.i]+'</svg>'));
+
+const chat=document.getElementById('chat'), chatin=document.getElementById('chatin'), docEl=document.getElementById('doc'), saved=document.getElementById('saved');
 const app=document.getElementById('app'), endEl=document.getElementById('end'), tip=document.getElementById('tip');
+const grip=document.getElementById('grip'), icoEnv=document.getElementById('icoEnv'), icoFile=document.getElementById('icoFile');
 const chips=[...document.querySelectorAll('.chip')];
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let run=0, paused=false, speed=1;
+let run=0, paused=false, speed=1, msgK=3;
 const TIPS=[
- "Tip: tell Claude to create a working .md file and open it in the right pane. You can also click any file link in its reply.",
+ "Tip: tell the assistant to create a working .md file and open it in the right pane. You can also click any file link in its reply.",
  "Tip: ask for ONE decision at a time, with the trade-offs explained. You choose, then it writes.",
  "Tip: every answer lands in the file with the reason. Read the right pane as it grows.",
- "Tip: push back when something feels wrong. Claude fixes the file and logs why.",
+ "Tip: push back when something feels wrong. The assistant fixes the file and logs why.",
  "Tip: from here the questions are yours. Dig deeper, branch, and ask it to challenge you."
 ];
+
+/* ---------- context panel ---------- */
+function setContext(){
+  const items=[['Messages',msgK,'#3b82f6'],['System tools',21,'#f97316'],['MCP tools',19.5,'#10b981'],['System prompt',9.8,'#eab308'],['Skills',8,'#9ca3af'],['MCP server instructions',5,'#9ca3af'],['Custom agents',.1,'#9ca3af'],['Memory files',.1,'#9ca3af']];
+  const used=items.reduce((a,b)=>a+b[1],0), buf=33, free=400-used-buf;
+  const pc=v=>(v/4).toFixed(1)+'%', k=v=>v>=10?v.toFixed(1)+'K':v.toFixed(1)+'K';
+  document.getElementById('cpct').textContent=Math.round(used/4)+'% used';
+  document.getElementById('ctot').textContent=used.toFixed(1)+'K / 400K';
+  document.getElementById('cbar').innerHTML=items.slice(0,4).map(i=>`<i style="width:${i[1]/4}%;background:${i[2]}"></i>`).join('');
+  document.getElementById('crows').innerHTML=items.map(i=>`<div class="cr"><u style="background:${i[2]}"></u>${i[0]}<span>${k(i[1])}</span><b>${pc(i[1])}</b></div>`).join('')+`<div class="cr" style="margin-top:6px"><u style="background:#4b4843"></u>Autocompact buffer<span>${buf}K</span><b>${pc(buf)}</b></div><div class="cr"><u style="background:#2c2a28"></u>Free space<span>${free.toFixed(1)}K</span><b>${pc(free)}</b></div>`;
+}
+const bump=v=>{msgK+=v;setContext()};
 
 async function wait(ms,id){
   if(ms>100) ms*=1.7;
@@ -149,24 +278,24 @@ function stage(n){chips.forEach((c,i)=>{c.className='chip'+(i<n?' done':'')+(i==
 async function say(who,text,id){
   const m=document.createElement('div');
   m.className='msg '+who;
-  const w=document.createElement('span');w.className='who';w.textContent=who==='you'?'You (student)':'Claude';
-  const t=document.createElement('span');
-  m.append(w,t);chat.append(m);
-  if(reduced){t.textContent=text}
+  chatin.append(m);
+  if(reduced){m.textContent=text}
   else{
     m.classList.add('caret');
     for(let i=0;i<text.length;i+=3){
-      t.textContent=text.slice(0,i+3);
+      m.textContent=text.slice(0,i+3);
       chat.scrollTop=chat.scrollHeight;
       await wait(40,id);
     }
     m.classList.remove('caret');
   }
-  t.textContent=text;chat.scrollTop=chat.scrollHeight;
+  m.textContent=text;chat.scrollTop=chat.scrollHeight;
+  bump(who==='you'?1.2:2.6);
 }
 async function tool(text,id){
   const d=document.createElement('div');d.className='tool';d.innerHTML='<i>●</i> ';d.append(text);
-  chat.append(d);chat.scrollTop=chat.scrollHeight;
+  chatin.append(d);chat.scrollTop=chat.scrollHeight;
+  bump(3.4);
   await wait(550,id);
 }
 
@@ -196,8 +325,10 @@ function paint(fl){
 /* ---------- the script ---------- */
 async function play(){
   const id=++run;
-  chat.innerHTML='';reset();stage(0);
-  app.classList.remove('open');endEl.classList.remove('show');
+  chatin.innerHTML='';reset();msgK=3;setContext();stage(0);
+  document.getElementById('outs').textContent='none yet';
+  app.classList.remove('open','wide');icoEnv.classList.add('act');icoFile.classList.remove('act');grip.classList.remove('hot');
+  endEl.classList.remove('show');
   try{
     await wait(800,id);
     await say('you',"Act as my co-author, not a ghostwriter. Read the brief and data room in this folder. Create working_file.md and open it in the right pane so I can watch it update. Ask me one decision at a time and explain the trade-offs before you write.",id);
@@ -206,7 +337,8 @@ async function play(){
     await tool('Read 02_Council_Mandates.pdf',id);
     await tool('Read 03_Evidence_Extracts.xlsx',id);
     await tool('Created working_file.md',id);
-    app.classList.add('open');
+    app.classList.add('open');icoFile.classList.add('act');
+    document.getElementById('outs').innerHTML='working_file.md';
     D.problem=true;D.evidence=true;paint(['problem','evidence']);
     await wait(1200,id);
     stage(1);
@@ -227,7 +359,13 @@ async function play(){
     await say('ai',"Agreed, that breaks segregation of duties. Changed Validation to CRO and logged the principle as D2.",id);
     D.val='CRO';D.log.push("Validation moved from CIO to CRO: the producer must not validate its own output (segregation of duties).");
     paint(['val','log1']);
-    await wait(1500,id);
+    await wait(1400,id);
+    tip.textContent="Tip: drag the file pane's edge to widen it. The environment column hides, leaving chat and document side by side.";
+    grip.classList.add('hot');
+    await wait(1100,id);
+    app.classList.add('wide');icoEnv.classList.remove('act');
+    await wait(1200,id);
+    grip.classList.remove('hot');
     await say('ai',"Decision 3, APO14 order. I'd do practices 01-03 first, then 04-07, then 08-10. For DMM I set only a target, Level 2, and no current rating, because the data room gives none. Agree?",id);
     await wait(1100,id);
     await say('you',"Yes. Don't invent ratings.",id);
@@ -251,6 +389,7 @@ document.querySelectorAll('.pr').forEach(b=>b.onclick=()=>{
   const done=()=>{const s=b.querySelector('small'),o=s.textContent;s.textContent='Copied';setTimeout(()=>s.textContent=o,1200)};
   if(navigator.clipboard)navigator.clipboard.writeText(p).then(done,()=>{});else done();
 });
+setContext();
 play();
 </script>
 </body>
