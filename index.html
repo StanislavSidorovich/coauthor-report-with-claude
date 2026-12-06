@@ -118,9 +118,9 @@ button:hover{border-color:var(--accent)}
 <header>
   <h1 class="t">Co-author your Data Governance report with an AI assistant</h1>
   <div class="steps" id="steps">
-    <span class="chip">1 Summon the file</span>
-    <span class="chip">2 Decide one by one</span>
-    <span class="chip">3 Watch it grow</span>
+    <span class="chip">1 Ask</span>
+    <span class="chip">2 Widen the file</span>
+    <span class="chip">3 Answer its questions</span>
     <span class="chip">4 Challenge &amp; fix</span>
     <span class="chip">5 Your prompts</span>
   </div>
@@ -207,6 +207,7 @@ button:hover{border-color:var(--accent)}
   <button class="pr" data-p="Quiz me, one question at a time, on why each owner in the RACI is Accountable and not just Responsible. Correct me and explain."><small>Understand it</small>Quiz me on why each owner is Accountable.</button>
   <button class="pr" data-p="Check every figure in working_file.md against the source files line by line and list any mismatch. Then add an entry to the AI log: what you did, what I verified myself, what I changed."><small>Critical AI use</small>Check my numbers and log how AI was used.</button>
   <button id="rs2" style="margin-top:4px">Replay demo</button>
+  <p style="margin-top:14px">Anything unclear? Ask in the group chat, happy to help.</p>
 </div>
 </div>
 
@@ -251,11 +252,11 @@ const chips=[...document.querySelectorAll('.chip')];
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let run=0, paused=false, speed=1, msgK=3;
 const TIPS=[
- "Tip: tell the assistant to create a working .md file and open it in the right pane. You can also click any file link in its reply.",
- "Tip: ask for ONE decision at a time, with the trade-offs explained. You choose, then it writes.",
- "Tip: every answer lands in the file with the reason. Read the right pane as it grows.",
- "Tip: push back when something feels wrong. The assistant fixes the file and logs why.",
- "Tip: from here the questions are yours. Dig deeper, branch, and ask it to challenge you."
+ "Step 1 · Ask: paste the starter prompt. It tells the assistant to read your files, create working_file.md and open it in the right pane.",
+ "Step 2 · Widen: drag the file pane's edge to make it wider. The environment column hides, so chat and document sit side by side.",
+ "Step 3 · Answer: it asks one decision at a time and explains the trade-offs. You choose; it writes the file and logs the reason.",
+ "Step 4 · Challenge: if something feels wrong, say so. It fixes the file and logs why, so you understand every decision.",
+ "Step 5 · Go further: now write your own prompts. Ideas below."
 ];
 
 /* ---------- context panel ---------- */
@@ -270,8 +271,8 @@ function setContext(){
 }
 const bump=v=>{msgK+=v;setContext()};
 
-async function wait(ms,id){
-  if(ms>100) ms*=1.7;
+async function wait(ms,id,raw){
+  if(ms>100&&!raw) ms*=1.3;
   let t=0;
   while(t<ms){
     if(id!==run) throw 'x';
@@ -287,16 +288,19 @@ const PH='Type / for commands';
 async function userSay(text,id){
   mic.style.display='none';sendB.style.display='block';
   cin.classList.add('typing');
-  if(reduced){cin.textContent=text}
-  else{
+  if(reduced||text.length>150){
+    /* long starter prompt: pasted in one go, like a real user would */
+    cin.textContent=text;
+    await wait(1100,id);
+  }else{
     cin.classList.add('caret');
-    for(let i=0;i<text.length;i+=3){
-      cin.textContent=text.slice(0,i+3);
-      await wait(40,id);
+    for(let i=0;i<text.length;i++){
+      cin.textContent=text.slice(0,i+1);
+      await wait(60+Math.random()*60,id,true);   /* about 10 characters per second */
     }
+    cin.textContent=text;
+    await wait(300,id);
   }
-  cin.textContent=text;
-  await wait(300,id);
   sendB.classList.add('press');
   await wait(90,id);
   sendB.classList.remove('press');
@@ -372,13 +376,18 @@ async function play(){
     app.classList.add('open');icoFile.classList.add('act');
     document.getElementById('outs').innerHTML='working_file.md';
     D.problem=true;D.evidence=true;paint(['problem','evidence']);
-    await wait(1200,id);
+    await wait(1500,id);
     stage(1);
+    grip.classList.add('hot');
+    await wait(1100,id);
+    app.classList.add('wide');icoEnv.classList.remove('act');
+    await wait(1200,id);
+    grip.classList.remove('hot');
+    stage(2);
     await say('ai',"I created working_file.md and opened it on the right. It updates as we decide.\n\nDecision 1, the headline number:\nA) Relabel and qualify it\nB) Withdraw it\nC) Merge both definitions into one\n\nWhich, and why?",id);
     await wait(1100,id);
-    await say('you',"A. Withdrawing destroys trust, and merging needs an owner who doesn't exist yet.",id);
+    await say('you',"A. Withdrawing kills trust; merging needs an owner we don't have yet.",id);
     await wait(600,id);
-    stage(2);
     D.headline=true;D.log.push("Relabel and qualify: withdrawing loses trust; merging needs a definition owner that does not exist yet.");
     paint(['headline','log0']);
     await wait(1000,id);
@@ -386,18 +395,12 @@ async function play(){
     D.raci=true;paint(['raci']);
     await wait(1400,id);
     stage(3);
-    await say('you',"Validation can't be the CIO. They produce the number, so they'd be checking their own work. Make it the CRO.",id);
+    await say('you',"Not the CIO: they'd be checking their own work. Make it the CRO.",id);
     await wait(800,id);
     await say('ai',"Agreed, that breaks segregation of duties. Changed Validation to CRO and logged the principle as D2.",id);
     D.val='CRO';D.log.push("Validation moved from CIO to CRO: the producer must not validate its own output (segregation of duties).");
     paint(['val','log1']);
-    await wait(1400,id);
-    tip.textContent="Tip: drag the file pane's edge to widen it. The environment column hides, leaving chat and document side by side.";
-    grip.classList.add('hot');
-    await wait(1100,id);
-    app.classList.add('wide');icoEnv.classList.remove('act');
-    await wait(1200,id);
-    grip.classList.remove('hot');
+    await wait(1500,id);
     await say('ai',"Decision 3, APO14 order. I'd do practices 01-03 first, then 04-07, then 08-10. For DMM I set only a target, Level 2, and no current rating, because the data room gives none. Agree?",id);
     await wait(1100,id);
     await say('you',"Yes. Don't invent ratings.",id);
