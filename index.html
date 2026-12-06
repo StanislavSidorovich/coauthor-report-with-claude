@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Co-author your Data Governance report with Claude: 60-second demo</title>
+<style>
+:root{--bg:#f1efe9;--panel:#fff;--ink:#1f1d1a;--mute:#6b665e;--line:#e3dfd6;--accent:#c4552d;--you:#eae6dc;--flash:#fff0b8;--ok:#2f7d4f;--side:#e9e6de}
+@media(prefers-color-scheme:dark){:root{--bg:#171614;--panel:#242321;--ink:#ece8df;--mute:#9b958a;--line:#38352f;--accent:#e07a52;--you:#33312c;--flash:#4d4313;--ok:#6fbf8c;--side:#1e1d1b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:12px 16px 4px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1.t{font-size:16px;margin:0;font-weight:650}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);background:var(--panel);transition:.25s}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.done{color:var(--ok);border-color:var(--ok)}
+#tip{margin:0 16px 8px;padding:7px 12px;border-left:3px solid var(--accent);background:var(--panel);border-radius:0 8px 8px 0;font-size:13.5px;min-height:38px}
+.wrap{position:relative;margin:0 16px}
+.app{display:grid;grid-template-columns:150px minmax(0,1fr) 0fr;height:min(600px,calc(100vh - 190px));min-height:400px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);transition:grid-template-columns .8s ease}
+.app.open{grid-template-columns:150px minmax(0,1fr) minmax(0,1.05fr)}
+.side{background:var(--side);border-right:1px solid var(--line);padding:10px;font-size:12.5px;color:var(--mute);overflow:hidden}
+.side b{display:block;color:var(--ink);font-size:12px;margin:0 0 6px;letter-spacing:.02em}
+.side div.s{padding:5px 8px;border-radius:7px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side div.s.act{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{padding:7px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden}
+.body{padding:14px;overflow:auto;flex:1}
+.docpane{border-left:1px solid var(--line);overflow:hidden;opacity:0;transition:opacity .6s .3s}
+.app.open .docpane{opacity:1}
+.msg{max-width:94%;margin:0 0 12px;padding:9px 12px;border-radius:12px;white-space:pre-wrap;border:1px solid var(--line)}
+.msg .who{display:block;font-size:11.5px;color:var(--mute);margin-bottom:2px;font-weight:600}
+.msg.you{background:var(--you);margin-left:auto}
+.tool{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--mute);margin:0 0 8px 4px}
+.tool i{font-style:normal;color:var(--ok)}
+.caret::after{content:"▍";color:var(--accent);animation:b 1s steps(2) infinite}
+@keyframes b{50%{opacity:0}}
+#doc h1{font-size:17px;margin:0 0 2px}
+#doc h1 small{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}
+#doc h2{font-size:13.5px;margin:14px 0 5px}
+.pend{border:1px dashed var(--line);color:var(--mute);border-radius:8px;padding:4px 10px;font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:4px 7px;text-align:left}
+th{background:var(--bg)}
+.was{display:block;font-size:11px;color:var(--mute)}
+.small{font-size:12.5px;margin:3px 0}
+.tag{font-weight:700;color:var(--accent)}
+.flash{animation:f 2.6s ease-out}
+@keyframes f{0%,60%{background:var(--flash)}100%{background:transparent}}
+.ctl{display:flex;gap:8px;padding:10px 16px 12px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+.note{font-size:12.5px;color:var(--mute);margin-left:auto}
+#end{position:absolute;inset:0;display:none;background:color-mix(in srgb,var(--bg) 96%,transparent);border-radius:12px;padding:18px 22px;overflow:auto}
+#end.show{display:block}
+#end h2{margin:0 0 4px;font-size:19px}
+#end p{margin:0 0 12px;color:var(--mute);font-size:13.5px}
+.pr{display:block;width:100%;text-align:left;margin:0 0 7px;padding:8px 12px;border-radius:10px}
+.pr small{display:block;color:var(--accent);font-weight:700;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
+@media(max-width:700px){.app,.app.open{grid-template-columns:minmax(0,1fr) 0fr}.app.open{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side{display:none}}
+@media(max-width:560px){.app,.app.open{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);height:760px}.docpane{opacity:1;border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none;background:var(--flash)}.caret::after{animation:none}.app,.docpane{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="t">Co-author your Data Governance report with Claude</h1>
+  <div class="steps" id="steps">
+    <span class="chip">1 Summon the file</span>
+    <span class="chip">2 Decide one by one</span>
+    <span class="chip">3 Watch it grow</span>
+    <span class="chip">4 Challenge &amp; fix</span>
+    <span class="chip">5 Your prompts</span>
+  </div>
+</header>
+<div id="tip"></div>
+
+<div class="wrap">
+<div class="app" id="app">
+  <aside class="side">
+    <b>Sessions</b>
+    <div class="s act">Mandate working file</div>
+    <div class="s">Annex glossary</div>
+    <div class="s">One-page briefing</div>
+  </aside>
+  <section class="col" aria-label="Chat">
+    <div class="bar"><span>Chat: you decide, Claude drafts</span><span>folder: Group Project</span></div>
+    <div class="body" id="chat" aria-live="polite"></div>
+  </section>
+  <section class="col docpane" aria-label="File pane">
+    <div class="bar"><span>working_file.md (right pane)</span><span id="saved">saved</span></div>
+    <div class="body" id="doc"></div>
+  </section>
+</div>
+
+<div id="end">
+  <h2>Start in 3 steps</h2>
+  <ol style="margin:0 0 10px;padding-left:20px;font-size:14px">
+    <li>Put your brief and data room files in one folder.</li>
+    <li>Open that folder in Claude Code (desktop app, Code tab).</li>
+    <li>Paste the starter prompt below, then answer its questions.</li>
+  </ol>
+  <button class="pr" data-p="Act as my co-author, not a ghostwriter. Read the brief and data room in this folder. Create working_file.md and open it in the right pane so I can watch it update. Ask me one decision at a time and explain the trade-offs before you write."><small>Starter prompt</small>Act as my co-author, not a ghostwriter. Create working_file.md, ask me one decision at a time, explain the trade-offs.</button>
+  <h2 style="margin-top:14px">Then dig deeper with your own prompts</h2>
+  <p>You decide, Claude drafts. Click a prompt to copy it and adapt it to your mandate. Follow your course's AI-use rules and keep a log of what you used AI for.</p>
+  <button class="pr" data-p="Which evidence in the data room supports this claim? Label every statement [F] fact, [I] inference or [A] assumption, and cite the file."><small>Evidence</small>Which evidence supports this claim? Label it fact, inference or assumption.</button>
+  <button class="pr" data-p="List the options we rejected for this decision and the trade-off of each. What would have to be true for us to change our mind?"><small>Trade-offs</small>What did we reject, and what would change our mind?</button>
+  <button class="pr" data-p="Play the CFO on the Council. What are the three strongest objections to this recommendation, and how would the memo answer each?"><small>Board readiness</small>Play the CFO: what are the strongest objections?</button>
+  <button class="pr" data-p="Map this decision to the APO14 practices and the DMM process areas it touches. Do not invent maturity ratings; if the data room does not give one, say so."><small>Frameworks</small>Map it to APO14 and DMM, without inventing ratings.</button>
+  <button class="pr" data-p="Quiz me, one question at a time, on why each owner in the RACI is Accountable and not just Responsible. Correct me and explain."><small>Understand it</small>Quiz me on why each owner is Accountable.</button>
+  <button class="pr" data-p="Check every figure in working_file.md against the source files line by line and list any mismatch. Then add an entry to the AI log: what you did, what I verified myself, what I changed."><small>Critical AI use</small>Check my numbers and log how AI was used.</button>
+  <button id="rs2" style="margin-top:4px">Replay demo</button>
+</div>
+</div>
+
+<div class="ctl">
+  <button id="pp">Pause</button>
+  <button id="rs">Replay</button>
+  <button id="sp">Speed: 1x</button>
+  <span class="note">Illustrative demo: dummy company, scripted dialogue. Your own questions and decisions will differ.</span>
+</div>
+
+<script>
+const chat=document.getElementById('chat'), docEl=document.getElementById('doc'), saved=document.getElementById('saved');
+const app=document.getElementById('app'), endEl=document.getElementById('end'), tip=document.getElementById('tip');
+const chips=[...document.querySelectorAll('.chip')];
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let run=0, paused=false, speed=1;
+const TIPS=[
+ "Tip: tell Claude to create a working .md file and open it in the right pane. You can also click any file link in its reply.",
+ "Tip: ask for ONE decision at a time, with the trade-offs explained. You choose, then it writes.",
+ "Tip: every answer lands in the file with the reason. Read the right pane as it grows.",
+ "Tip: push back when something feels wrong. Claude fixes the file and logs why.",
+ "Tip: from here the questions are yours. Dig deeper, branch, and ask it to challenge you."
+];
+
+async function wait(ms,id){
+  if(ms>100) ms*=1.7;
+  let t=0;
+  while(t<ms){
+    if(id!==run) throw 'x';
+    if(!paused) t+=40*speed;
+    await new Promise(r=>setTimeout(r,40));
+  }
+  if(id!==run) throw 'x';
+}
+function stage(n){chips.forEach((c,i)=>{c.className='chip'+(i<n?' done':'')+(i===n?' on':'')});tip.textContent=TIPS[Math.min(n,4)]}
+
+async function say(who,text,id){
+  const m=document.createElement('div');
+  m.className='msg '+who;
+  const w=document.createElement('span');w.className='who';w.textContent=who==='you'?'You (student)':'Claude';
+  const t=document.createElement('span');
+  m.append(w,t);chat.append(m);
+  if(reduced){t.textContent=text}
+  else{
+    m.classList.add('caret');
+    for(let i=0;i<text.length;i+=3){
+      t.textContent=text.slice(0,i+3);
+      chat.scrollTop=chat.scrollHeight;
+      await wait(40,id);
+    }
+    m.classList.remove('caret');
+  }
+  t.textContent=text;chat.scrollTop=chat.scrollHeight;
+}
+async function tool(text,id){
+  const d=document.createElement('div');d.className='tool';d.innerHTML='<i>●</i> ';d.append(text);
+  chat.append(d);chat.scrollTop=chat.scrollHeight;
+  await wait(550,id);
+}
+
+/* ---------- document state ---------- */
+const D={};
+function reset(){D.problem=false;D.evidence=false;D.headline=false;D.raci=false;D.val='CIO';D.apo=false;D.log=[];paint([])}
+function paint(fl){
+  const f=k=>fl.includes(k)?' flash':'';
+  const pend='<div class="pend">pending</div>';
+  let h=`<h1>Mandate A working file<small>dummy case: "retention" KPI</small></h1>`;
+  h+=`<h2>1. Problem</h2>`+(D.problem?`<div class="small${f('problem')}">Two reports show the retention KPI as 88% and 61%. The Council needs to know what the number means.</div>`:pend);
+  h+=`<h2>2. Evidence</h2>`+(D.evidence?`<div class="${f('evidence')}"><div class="small"><span class="tag">[F]</span> Report A counts renewals within 30 days of expiry; Report B within 90 days.</div><div class="small"><span class="tag">[I]</span> The gap is mostly definitional, not a data error.</div><div class="small"><span class="tag">[A]</span> No role currently signs off the definition.</div></div>`:pend);
+  h+=`<h2>3. Headline decision</h2>`+(D.headline?`<div class="small${f('headline')}"><b>Relabel and qualify</b> the 88% figure (not withdraw, not merge).</div>`:pend);
+  h+=`<h2>4. RACI: who is Accountable</h2>`;
+  if(D.raci){
+    const v=D.val==='CRO'?`CRO<span class="was">was CIO (draft)</span>`:'CIO';
+    h+=`<table class="${f('raci')}"><tr><th>Step</th><th>Accountable</th></tr><tr><td>Meaning</td><td>Claims Director</td></tr><tr><td>Production</td><td>CIO</td></tr><tr class="${f('val').trim()}"><td>Validation</td><td>${v}</td></tr><tr><td>Publication</td><td>CEO</td></tr></table>`;
+  } else h+=pend;
+  h+=`<h2>5. APO14 and DMM</h2>`+(D.apo?`<div class="small${f('apo')}">Priority 1: APO14.01-03. Priority 2: 04-07. Priority 3: 08-10. DMM: <b>target Level 2</b>, no current rating (data room gives none).</div>`:pend);
+  h+=`<h2>6. Decisions &amp; reasons</h2>`;
+  h+=D.log.length?D.log.map((l,i)=>`<div class="small${f('log'+i)}"><b>D${i+1}.</b> ${l}</div>`).join(''):pend;
+  docEl.innerHTML=h;
+  if(fl.length){saved.textContent='saving...';setTimeout(()=>saved.textContent='saved',700)}
+  const el=docEl.querySelector('.flash');if(el)el.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'});
+}
+
+/* ---------- the script ---------- */
+async function play(){
+  const id=++run;
+  chat.innerHTML='';reset();stage(0);
+  app.classList.remove('open');endEl.classList.remove('show');
+  try{
+    await wait(800,id);
+    await say('you',"Act as my co-author, not a ghostwriter. Read the brief and data room in this folder. Create working_file.md and open it in the right pane so I can watch it update. Ask me one decision at a time and explain the trade-offs before you write.",id);
+    await wait(500,id);
+    await tool('Read 01_Common_Data_Room.pdf',id);
+    await tool('Read 02_Council_Mandates.pdf',id);
+    await tool('Read 03_Evidence_Extracts.xlsx',id);
+    await tool('Created working_file.md',id);
+    app.classList.add('open');
+    D.problem=true;D.evidence=true;paint(['problem','evidence']);
+    await wait(1200,id);
+    stage(1);
+    await say('ai',"I created working_file.md and opened it on the right. It updates as we decide.\n\nDecision 1, the headline number:\nA) Relabel and qualify it\nB) Withdraw it\nC) Merge both definitions into one\n\nWhich, and why?",id);
+    await wait(1100,id);
+    await say('you',"A. Withdrawing destroys trust, and merging needs an owner who doesn't exist yet.",id);
+    await wait(600,id);
+    stage(2);
+    D.headline=true;D.log.push("Relabel and qualify: withdrawing loses trust; merging needs a definition owner that does not exist yet.");
+    paint(['headline','log0']);
+    await wait(1000,id);
+    await say('ai',"Logged as D1. Decision 2, who is Accountable? My draft: Meaning: Claims Director. Production: CIO. Validation: CIO. Publication: CEO.",id);
+    D.raci=true;paint(['raci']);
+    await wait(1400,id);
+    stage(3);
+    await say('you',"Validation can't be the CIO. They produce the number, so they'd be checking their own work. Make it the CRO.",id);
+    await wait(800,id);
+    await say('ai',"Agreed, that breaks segregation of duties. Changed Validation to CRO and logged the principle as D2.",id);
+    D.val='CRO';D.log.push("Validation moved from CIO to CRO: the producer must not validate its own output (segregation of duties).");
+    paint(['val','log1']);
+    await wait(1500,id);
+    await say('ai',"Decision 3, APO14 order. I'd do practices 01-03 first, then 04-07, then 08-10. For DMM I set only a target, Level 2, and no current rating, because the data room gives none. Agree?",id);
+    await wait(1100,id);
+    await say('you',"Yes. Don't invent ratings.",id);
+    await wait(500,id);
+    D.apo=true;D.log.push("APO14 in three waves; DMM target Level 2; no invented current rating.");
+    paint(['apo','log2']);
+    await wait(2200,id);
+    stage(4);
+    endEl.classList.add('show');
+    chips.forEach((c,i)=>c.className='chip'+(i<4?' done':' on'));
+  }catch(e){if(e!=='x')throw e}
+}
+
+document.getElementById('pp').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause'};
+const again=()=>{paused=false;document.getElementById('pp').textContent='Pause';play()};
+document.getElementById('rs').onclick=again;
+document.getElementById('rs2').onclick=again;
+document.getElementById('sp').onclick=e=>{speed=speed===1?2:1;e.target.textContent='Speed: '+speed+'x'};
+document.querySelectorAll('.pr').forEach(b=>b.onclick=()=>{
+  const p=b.dataset.p;
+  const done=()=>{const s=b.querySelector('small'),o=s.textContent;s.textContent='Copied';setTimeout(()=>s.textContent=o,1200)};
+  if(navigator.clipboard)navigator.clipboard.writeText(p).then(done,()=>{});else done();
+});
+play();
+</script>
+</body>
+</html>
