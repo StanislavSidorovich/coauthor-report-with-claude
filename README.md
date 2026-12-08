@@ -1,6 +1,6 @@
 # Co-author a report with Claude Code
 
-A 60-second animated demo of one way to work through a group project (here: Data Governance) with an AI assistant: you stay in charge of the decisions, the AI asks the questions, drafts a live working file, and fixes what you challenge.
+A 50-second animated demo of one way to work through a group project (here: Data Governance) with an AI assistant: you stay in charge of the decisions, the AI asks the questions, drafts a live working file, and fixes what you challenge.
 
 **Open the demo:** https://stanislavsidorovich.github.io/coauthor-report-with-claude/
 
