@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Co-author your Data Governance report with an AI assistant: 90-second demo</title>
+<title>Co-author your Data Governance report with an AI assistant: 60-second demo</title>
 <style>
 :root{color-scheme:light;--bg:#f3f1ea;--app:#faf9f5;--side:#f0eee6;--ink:#1f1d1a;--mute:#6b665e;--line:#e1ddd2;--accent:#c4552d;--you:#ece9df;--flash:#fff0b8;--ok:#2f7d4f;--card:#ffffff;--hl:#e4e0d4;--soft:#3d3a35;--field:#ffffff;--endbg:#f3f1ea}
 [data-theme=dark]{color-scheme:dark;--bg:#141413;--app:#1f1e1d;--side:#191918;--ink:#ece9e2;--mute:#9a968d;--line:#34322f;--accent:#d97757;--you:#2e2c29;--flash:#4d4313;--ok:#6fbf8c;--card:#262523;--hl:#3a3835;--soft:#cfcbc2;--field:#262523;--endbg:#171716}
@@ -42,7 +42,7 @@ h1.t{font-size:16px;margin:0;font-weight:650}
 .chatcol{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--app)}
 #chat{flex:1;overflow:auto;padding:16px 18px}
 .inner{max-width:640px;margin:0 auto}
-.hint{position:absolute;left:12px;right:12px;bottom:8px;text-align:center;font-size:13.5px;color:var(--mute);pointer-events:none}
+.hint{text-align:center;font-size:13.5px;color:var(--mute);padding:0 12px 8px}
 .msg{margin:0 0 14px;white-space:pre-wrap}
 .msg.you{background:var(--you);border-radius:14px;padding:9px 14px;margin-left:auto;max-width:92%;width:fit-content}
 .tool{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--mute);margin:0 0 8px 2px}
@@ -55,6 +55,8 @@ h1.t{font-size:16px;margin:0;font-weight:650}
 #cin.typing{color:var(--ink)}
 #send{background:var(--accent);color:#fff;border-radius:50%;padding:5px;width:28px;height:28px;display:none;transition:transform .12s}
 #send.press{transform:scale(.8)}
+#mic.rec{display:flex;background:var(--accent);color:#fff;border-radius:50%;padding:5px;width:28px;height:28px;animation:rec 1s ease-out infinite}
+@keyframes rec{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 10px transparent}}
 .modelrow{text-align:right;font-size:12.5px;color:var(--mute);padding:0 20px 8px}
 .modelrow b{font-weight:400;color:var(--ink)}
 .env{width:250px;flex:none;border-left:1px solid var(--line);overflow:hidden;transition:width .9s ease;background:var(--side)}
@@ -108,11 +110,22 @@ button:hover{border-color:var(--accent)}
   .side,.env,.grip,.tr .b,.tl .i:not(:first-child){display:none}
   .tl{width:auto}
   .cols{flex-direction:column}
-  .app{height:720px}
+  .app{height:calc(100vh - 250px);height:calc(100svh - 250px);min-height:460px}
   .fp{width:100%!important;height:0;transition:height .9s ease}
   .app.open .fp{height:50%}
 }
-@media(prefers-reduced-motion:reduce){.flash{animation:none;background:var(--flash)}.caret::after{animation:none}.env,.fp{transition:none}}
+@media(max-height:500px) and (orientation:landscape){
+  header{padding:6px 10px 2px}
+  h1.t{display:none}
+  #tip{margin:0 10px 6px;padding:3px 10px;font-size:12px;min-height:0}
+  .wrap{margin:0 10px}
+  .side,.env,.grip{display:none}
+  .cols{flex-direction:row}
+  .app{height:calc(100vh - 16px);height:calc(100svh - 16px);min-height:280px}
+  .fp{width:0!important;height:auto;transition:width .9s ease}
+  .app.open .fp{width:46%!important;height:auto}
+}
+@media(prefers-reduced-motion:reduce){.flash{animation:none;background:var(--flash)}.caret::after{animation:none}#mic.rec{animation:none}.env,.fp{transition:none}}
 </style>
 </head>
 <body>
@@ -157,7 +170,7 @@ button:hover{border-color:var(--accent)}
 
     <section class="chatcol" aria-label="Chat">
       <div id="chat" aria-live="polite"><div class="inner" id="chatin"></div></div>
-      <div id="hintbox" style="position:relative"><div class="hint" id="hint" hidden>Watch what to type ↓ · you can copy this prompt at the end</div></div>
+      <div class="hint" id="hint" hidden>Watch what to type (or say) ↓ · you can copy this prompt at the end</div>
       <div class="composer"><span data-i="plus" style="flex:none"></span><span id="cin">Type / for commands</span><span id="mic" data-i="mic" style="flex:none"></span><span id="send" data-i="send" style="flex:none"></span></div>
       <div class="modelrow"><b>Sonnet 5.5</b> &nbsp;Medium &nbsp;<b>Auto</b></div>
     </section>
@@ -199,6 +212,8 @@ button:hover{border-color:var(--accent)}
     <li>Open that folder in Claude Code (desktop app, Code tab).</li>
     <li>Paste the starter prompt below, then answer its questions.</li>
   </ol>
+  <p>🎤 No need to type everything: click the microphone in the input box and speak your request or comment, then check the text before sending.</p>
+  <p>Have a Google Gemini subscription? You can also try the same workflow in Google Antigravity, which also offers voice input (availability depends on your account and plan).</p>
   <button class="pr" data-p="Act as my co-author, not a ghostwriter. Read the brief and data room in this folder. Create working_file.md and open it in the right pane so I can watch it update. Ask me one decision at a time and explain the trade-offs before you write."><small>Starter prompt</small>Act as my co-author, not a ghostwriter. Create working_file.md, ask me one decision at a time, explain the trade-offs.</button>
   <h2 style="margin-top:14px">Then dig deeper with your own prompts</h2>
   <p>You decide, the assistant drafts. Click a prompt to copy it and adapt it to your mandate. Follow your course's AI-use rules and keep a log of what you used AI for.</p>
@@ -254,10 +269,10 @@ const chips=[...document.querySelectorAll('.chip')];
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let run=0, paused=false, speed=1, msgK=3;
 const TIPS=[
- "Step 1 · Ask: type your first message in the box below (or paste the starter prompt). It tells the assistant to read your files, create working_file.md and open it in the right pane.",
+ "Step 1 · Ask: type or dictate your first message in the box below (or paste the starter prompt). It tells the assistant to read your files, create working_file.md and open it in the right pane.",
  "Step 2 · Widen: drag the file pane's edge to make it wider. The environment column hides, so chat and document sit side by side.",
  "Step 3 · Answer: it asks one decision at a time and explains the trade-offs. You choose; it writes the file and logs the reason.",
- "Step 4 · Challenge: if something feels wrong, say so. It fixes the file and logs why, so you understand every decision.",
+ "Step 4 · Challenge: if something feels wrong, say so (typing or by microphone). It fixes the file and logs why, so you understand every decision.",
  "Step 5 · Go further: now write your own prompts. Ideas below."
 ];
 
@@ -275,33 +290,49 @@ const bump=v=>{msgK+=v;setContext()};
 
 async function wait(ms,id,raw){
   if(ms>100&&!raw) ms*=1.3;
-  let t=0;
+  let t=0,last=performance.now();
   while(t<ms){
     if(id!==run) throw 'x';
-    if(!paused) t+=40*speed;
-    await new Promise(r=>setTimeout(r,40));
+    await new Promise(r=>setTimeout(r,paused?40:Math.min(40,(ms-t)/speed)));
+    const now=performance.now();
+    if(!paused) t+=(now-last)*speed;
+    last=now;
   }
   if(id!==run) throw 'x';
 }
 function stage(n){chips.forEach((c,i)=>{c.className='chip'+(i<n?' done':'')+(i===n?' on':'')});tip.textContent=TIPS[Math.min(n,4)]}
 
 const cin=document.getElementById('cin'), mic=document.getElementById('mic'), sendB=document.getElementById('send');
-const PH='Type / for commands', hint=document.getElementById('hint');
-async function userSay(text,id){
-  mic.style.display='none';sendB.style.display='block';
+const PH='Type / for commands', hint=document.getElementById('hint'), HINT=hint.textContent;
+async function userSay(text,id,voice){
+  if(voice){
+    /* dictated message: the mic lights up and words arrive in chunks */
+    hint.textContent='🎤 You can also speak: click the microphone and say it';
+    hint.hidden=false;mic.classList.add('rec');chat.scrollTop=chat.scrollHeight;
+    await wait(1200,id);
+  }else{mic.style.display='none';sendB.style.display='block';}
   cin.classList.add('typing');
-  if(reduced){
+  if(voice&&!reduced){
+    cin.classList.add('caret');
+    const w=text.split(' ');
+    for(let i=0;i<w.length;i++){
+      cin.textContent=w.slice(0,i+1).join(' ');
+      await wait(220,id,true);
+    }
+    await wait(500,id);
+  }else if(reduced){
     cin.textContent=text;
     await wait(1100,id);
   }else{
     cin.classList.add('caret');
     for(let i=0;i<text.length;i++){
       cin.textContent=text.slice(0,i+1);
-      await wait(60+Math.random()*60,id,true);   /* about 10 characters per second */
+      await wait(55+Math.random()*50,id,true);   /* about 12 characters per second */
     }
     cin.textContent=text;
     await wait(300,id);
   }
+  if(voice){mic.classList.remove('rec');mic.style.display='none';sendB.style.display='block';await wait(350,id);}
   sendB.classList.add('press');
   await wait(90,id);
   sendB.classList.remove('press');
@@ -312,8 +343,8 @@ async function userSay(text,id){
   chatin.append(m);chat.scrollTop=chat.scrollHeight;
   bump(1.2);
 }
-async function say(who,text,id){
-  if(who==='you') return userSay(text,id);
+async function say(who,text,id,voice){
+  if(who==='you') return userSay(text,id,voice);
   const m=document.createElement('div');
   m.className='msg '+who;
   chatin.append(m);
@@ -323,7 +354,7 @@ async function say(who,text,id){
     for(let i=0;i<text.length;i+=3){
       m.textContent=text.slice(0,i+3);
       chat.scrollTop=chat.scrollHeight;
-      await wait(40,id);
+      await wait(30,id);
     }
     m.classList.remove('caret');
   }
@@ -368,7 +399,7 @@ async function play(){
   app.classList.remove('open','wide');icoEnv.classList.add('act');icoFile.classList.remove('act');grip.classList.remove('hot');
   endEl.classList.remove('show');
   cin.className='';cin.textContent=PH;sendB.style.display='none';mic.style.display='';
-  hint.hidden=false;
+  hint.textContent=HINT;hint.hidden=false;mic.classList.remove('rec');
   try{
     await wait(800,id);
     await say('you',"Act as my co-author, not a ghostwriter. Read the brief and data room in this folder. Create working_file.md and open it in the right pane so I can watch it update. Ask me one decision at a time and explain the trade-offs before you write.",id);
@@ -399,7 +430,7 @@ async function play(){
     D.raci=true;paint(['raci']);
     await wait(1400,id);
     stage(3);
-    await say('you',"Not the CIO: they'd be checking their own work. Make it the CRO.",id);
+    await say('you',"Not the CIO: they'd be checking their own work. Make it the CRO.",id,true);
     await wait(800,id);
     await say('ai',"Agreed, that breaks segregation of duties. Changed Validation to CRO and logged the principle as D2.",id);
     D.val='CRO';D.log.push("Validation moved from CIO to CRO: the producer must not validate its own output (segregation of duties).");
