@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Co-author your Data Governance report with an AI assistant: 45-second demo</title>
+<title>Co-author your Data Governance report with an AI assistant: 90-second demo</title>
 <style>
 :root{color-scheme:light;--bg:#f3f1ea;--app:#faf9f5;--side:#f0eee6;--ink:#1f1d1a;--mute:#6b665e;--line:#e1ddd2;--accent:#c4552d;--you:#ece9df;--flash:#fff0b8;--ok:#2f7d4f;--card:#ffffff;--hl:#e4e0d4;--soft:#3d3a35;--field:#ffffff;--endbg:#f3f1ea}
 [data-theme=dark]{color-scheme:dark;--bg:#141413;--app:#1f1e1d;--side:#191918;--ink:#ece9e2;--mute:#9a968d;--line:#34322f;--accent:#d97757;--you:#2e2c29;--flash:#4d4313;--ok:#6fbf8c;--card:#262523;--hl:#3a3835;--soft:#cfcbc2;--field:#262523;--endbg:#171716}
@@ -252,7 +252,7 @@ const chips=[...document.querySelectorAll('.chip')];
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let run=0, paused=false, speed=1, msgK=3;
 const TIPS=[
- "Step 1 · Ask: paste the starter prompt. It tells the assistant to read your files, create working_file.md and open it in the right pane.",
+ "Step 1 · Ask: type your first message in the box below (or paste the starter prompt). It tells the assistant to read your files, create working_file.md and open it in the right pane.",
  "Step 2 · Widen: drag the file pane's edge to make it wider. The environment column hides, so chat and document sit side by side.",
  "Step 3 · Answer: it asks one decision at a time and explains the trade-offs. You choose; it writes the file and logs the reason.",
  "Step 4 · Challenge: if something feels wrong, say so. It fixes the file and logs why, so you understand every decision.",
@@ -288,8 +288,7 @@ const PH='Type / for commands';
 async function userSay(text,id){
   mic.style.display='none';sendB.style.display='block';
   cin.classList.add('typing');
-  if(reduced||text.length>150){
-    /* long starter prompt: pasted in one go, like a real user would */
+  if(reduced){
     cin.textContent=text;
     await wait(1100,id);
   }else{
@@ -365,6 +364,7 @@ async function play(){
   document.getElementById('outs').textContent='none yet';
   app.classList.remove('open','wide');icoEnv.classList.add('act');icoFile.classList.remove('act');grip.classList.remove('hot');
   endEl.classList.remove('show');
+  cin.className='';cin.textContent=PH;sendB.style.display='none';mic.style.display='';
   try{
     await wait(800,id);
     await say('you',"Act as my co-author, not a ghostwriter. Read the brief and data room in this folder. Create working_file.md and open it in the right pane so I can watch it update. Ask me one decision at a time and explain the trade-offs before you write.",id);
